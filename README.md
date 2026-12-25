@@ -110,7 +110,7 @@ The crates are published to the registry of Canonique, `rustregistry.canonique.c
 
 ## Compared with
 
-As of 2026-12-23, from crates.io:
+As of 2026-12-25, from crates.io:
 
 - [`fyaml`](https://crates.io/crates/fyaml) 0.5.2 is another safe wrapper of libfyaml (1.0.0-alpha7), with a
   document that stays in libfyaml, path queries, editing that keeps comments, and a serde value type.
@@ -120,7 +120,22 @@ As of 2026-12-23, from crates.io:
   `to_string` here are named as there, and enums are written with `!Variant` tags as `serde_yaml` 0.9 writes them.
 - [`saphyr`](https://crates.io/crates/saphyr) and [`yaml-rust2`](https://crates.io/crates/yaml-rust2) are YAML 1.2
   libraries written in Rust, and [`serde-saphyr`](https://crates.io/crates/serde-saphyr) (Rust 1.89) adds serde to
-  saphyr's parser. They need no C compiler. If that matters more to you than libfyaml, choose one of them.
+  saphyr's parser.
+- [`noyalib`](https://crates.io/crates/noyalib) 0.0.65 (Rust 1.89) is written in Rust without `unsafe`, with serde and a
+  syntax tree that keeps comments and layout byte for byte. Its data tree and its serde functions have no comments.
+
+The libraries written in Rust need no C compiler, and they are faster. If that matters more to you than libfyaml,
+choose one of them. In microseconds, on an Intel Core i5-3210M (`cargo bench --all-features`, a short run):
+
+| | Small (40 bytes) | Large (2,000 entries) | Deep (100 levels) |
+| --- | --- | --- | --- |
+| Read, fyamloxide (with comments and positions) | 16 | 19,600 | 221 |
+| Read, noyalib, values | 8 | 17,100 | 130 |
+| Read, noyalib, syntax tree | 14 | 27,000 | 250 |
+| Read, saphyr | 5 | 13,100 | 146 |
+| Write, fyamloxide | 13 | 23,100 | 157 |
+| Write, noyalib, values | 0.9 | 3,800 | 35 |
+| Write, saphyr | 0.8 | 2,100 | 100 |
 
 ## License
 
