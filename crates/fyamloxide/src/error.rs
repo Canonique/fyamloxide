@@ -19,18 +19,34 @@ pub struct Position {
 }
 
 impl Position {
+    /// The start of a text.
+    pub(crate) const START: Position = Position {
+        line: 1,
+        column: 1,
+        offset: 0,
+    };
+
     /// The position of the byte at `offset` of `text`. A line ends with `\n`,
-    /// `\r\n` or `\r`, as libfyaml counts them.
+    /// `\r\n` or `\r`, as libfyaml counts them in YAML 1.2.
     pub(crate) fn of_offset(text: &[u8], offset: usize) -> Position {
+        Position::START.forward(text, offset)
+    }
+
+    /// The position of the byte at `offset` of `text`, counted from this one,
+    /// which is not after it.
+    pub(crate) fn forward(self, text: &[u8], offset: usize) -> Position {
         let offset = offset.min(text.len());
-        let mut line = 1;
-        let mut start = 0;
-        for index in 0..offset {
+        let mut line = self.line;
+        let mut column = self.column;
+        let from = self.offset.min(offset);
+        let mut start = from;
+        for index in from..offset {
             // Of `\r\n` the `\n` is the end.
             let ends = text[index] == b'\n'
                 || (text[index] == b'\r' && text.get(index + 1) != Some(&b'\n'));
             if ends {
                 line += 1;
+                column = 1;
                 start = index + 1;
             }
         }
@@ -39,10 +55,10 @@ impl Position {
         if start == 0 {
             written = written.strip_prefix(b"\xEF\xBB\xBF").unwrap_or(written);
         }
-        let column = written.iter().filter(|&&byte| byte & 0xC0 != 0x80).count();
+        column += written.iter().filter(|&&byte| byte & 0xC0 != 0x80).count();
         Position {
             line,
-            column: column + 1,
+            column,
             offset,
         }
     }
