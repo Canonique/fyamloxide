@@ -1,0 +1,11 @@
+error[E0597]: `document` does not live long enough
+  --> tests/ui/node_outlives_document.rs:9:9
+   |
+ 7 |     let node = {
+   |         ---- borrow later stored here
+ 8 |         let document = Document::parse("a: 1").unwrap();
+   |             -------- binding `document` declared here
+ 9 |         document.root().get("a").unwrap()
+   |         ^^^^^^^^ borrowed value does not live long enough
+10 |     };
+   |     - `document` dropped here while still borrowed

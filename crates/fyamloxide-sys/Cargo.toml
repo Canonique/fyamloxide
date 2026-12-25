@@ -1,0 +1,41 @@
+# SPDX-FileCopyrightText: 2026 Progmasoft <support@progmasoft.com>
+# SPDX-FileCopyrightText: 2026 Canonique <contact@canonique.co>
+# SPDX-License-Identifier: MIT
+
+[package]
+name = "fyamloxide-sys"
+description = "Raw bindings of libfyaml, a YAML library in C, with its source built in"
+version = "0.1.0+libfyaml.1.0.0-rc2"
+links = "fyaml"
+build = "build.rs"
+readme = "README.md"
+keywords = ["yaml", "libfyaml", "ffi", "bindings"]
+categories = ["external-ffi-bindings", "parser-implementations"]
+include = [
+    "/Cargo.toml",
+    "/README.md",
+    "/LICENSE.txt",
+    "/PATENTS.md",
+    "/LICENSES/*.txt",
+    "/THIRD-PARTY-NOTICES.md",
+    "/vendor.txt",
+    "/build.rs",
+    "/src/**",
+    "/libfyaml/**",
+]
+edition.workspace = true
+rust-version.workspace = true
+# libfyaml is MIT, with xxHash (BSD-2-Clause), getopt_port (BSD-3-Clause) and
+# BLAKE3 (CC0-1.0 or Apache-2.0) in its source: see THIRD-PARTY-NOTICES.md.
+license = "MIT AND BSD-2-Clause AND BSD-3-Clause AND (CC0-1.0 OR Apache-2.0)"
+repository.workspace = true
+publish.workspace = true
+
+[build-dependencies]
+# Both build C code: cmake runs libfyaml's own CMake project, and cc compiles
+# the layout check. cmake depends on cc already, so cc adds no crate.
+cc = "1.2"
+cmake = "0.1.54"
+
+[lints]
+workspace = true

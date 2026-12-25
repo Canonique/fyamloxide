@@ -1,0 +1,10 @@
+# SPDX-FileCopyrightText: 2026 Canonique <contact@canonique.co>
+# SPDX-License-Identifier: MIT
+
+* text=auto eol=lf
+# Copied byte for byte from their releases; see crates/fyamloxide-sys/vendor.txt
+# and testdata/yaml-test-suite/README.md.
+crates/fyamloxide-sys/libfyaml/** -text
+testdata/yaml-test-suite/data/** -text
+# Fuzzing inputs are bytes, not text.
+fuzz/corpus/** -text

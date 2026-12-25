@@ -1,0 +1,30 @@
+---
+source: crates/fyamloxide/tests/snapshots.rs
+expression: document.to_json_pretty().unwrap()
+---
+{
+  "name": "api",
+  "defaults": {
+    "retries": 3,
+    "timeout": 1.5
+  },
+  "servers": [
+    {
+      "retries": 3,
+      "timeout": 1.5,
+      "host": "a.example"
+    },
+    {
+      "host": "b.example",
+      "ports": [
+        80,
+        443
+      ]
+    }
+  ],
+  "script": "set -e\nrun\n",
+  "note": "folded text",
+  "quoted": "tab\there",
+  "single": "it's",
+  "empty": null
+}

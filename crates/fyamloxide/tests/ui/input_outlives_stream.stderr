@@ -1,0 +1,11 @@
+error[E0597]: `input` does not live long enough
+  --> tests/ui/input_outlives_stream.rs:10:27
+   |
+ 8 |     let mut stream = {
+   |         ---------- borrow later stored here
+ 9 |         let input = String::from("a\n---\nb\n");
+   |             ----- binding `input` declared here
+10 |         options.documents(&input)
+   |                           ^^^^^^ borrowed value does not live long enough
+11 |     };
+   |     - `input` dropped here while still borrowed

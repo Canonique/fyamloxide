@@ -1,0 +1,9 @@
+error[E0502]: cannot borrow `document` as mutable because it is also borrowed as immutable
+  --> tests/ui/change_while_borrowed.rs:9:5
+   |
+ 8 |     let first = document.root().get(0).unwrap();
+   |                 -------- immutable borrow occurs here
+ 9 |     document.root_mut().as_sequence_mut().unwrap().push(Node::null());
+   |     ^^^^^^^^^^^^^^^^^^^ mutable borrow occurs here
+10 |     println!("{first:?}");
+   |                ----- immutable borrow later used here

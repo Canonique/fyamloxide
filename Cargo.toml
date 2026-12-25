@@ -1,0 +1,28 @@
+# SPDX-FileCopyrightText: 2026 Canonique <contact@canonique.co>
+# SPDX-License-Identifier: MIT
+
+[workspace]
+resolver = "3"
+members = ["crates/fyamloxide", "crates/fyamloxide-sys"]
+# The fuzz projects and the bindings generator are workspaces of their own, so
+# that their dependencies never reach the build of the library.
+exclude = ["fuzz", "tools/bindgen"]
+
+[workspace.package]
+edition = "2024"
+rust-version = "1.85"
+license = "MIT"
+repository = "https://github.com/Canonique/fyamloxide"
+publish = ["canonique"]
+
+[workspace.dependencies]
+fyamloxide-sys = { path = "crates/fyamloxide-sys", version = "0.1.0", registry = "canonique" }
+
+[workspace.lints.rust]
+missing_docs = "deny"
+unsafe_op_in_unsafe_fn = "deny"
+
+[workspace.lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+undocumented_unsafe_blocks = "deny"
+

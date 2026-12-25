@@ -1,0 +1,30 @@
+---
+source: crates/fyamloxide/tests/snapshots.rs
+expression: out
+---
+"a: [1, 2\n"
+  Syntax: in.yaml:2:1: flow sequence without a closing bracket
+"a: 'x\n"
+  Syntax: in.yaml:1:5: single-quoted scalar without closing quote
+"a: 1\n b: 2\n"
+  Syntax: in.yaml:1:4: invalid multiline plain key
+"\tkey: 1\n"
+  Syntax: in.yaml:1:1: invalid tab as indendation in a mapping
+"a: \"\\q\"\n"
+  Syntax: in.yaml:1:5: invalid escape 'q' in double-quoted string
+"a: 1\na: 2\n"
+  DuplicateKey: in.yaml:2:1: the key `a` is twice, first on line 1
+"a: *none\n"
+  Alias: in.yaml:1:4: the alias *none names no anchor before it
+"a: &x [*x]\n"
+  Alias: in.yaml:1:8: the alias *x is inside the node it names
+"!!int x\n"
+  Tag: in.yaml:1:7: `x` is not a value of the tag !!int
+"- !!map []\n"
+  Tag: in.yaml:1:9: the tag !!map does not fit a sequence
+"%YAML 9.9\n--- a\n"
+  Syntax: in.yaml: libfyaml could not read the input
+"a\n---\nb\n"
+  Syntax: in.yaml:2:1: expected one document, found another
+"? - a\n: 1\nb: !u!x y\n"
+  Syntax: in.yaml:3:4: undefined tag prefix

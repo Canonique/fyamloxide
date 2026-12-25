@@ -1,0 +1,3 @@
+name: x
+choices: [Nothing, !One a, {Two: [1, true]}, !Named {a: 2, b: [1.5]}]
+rest: {k: 1, l: ~}

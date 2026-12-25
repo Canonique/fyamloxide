@@ -1,0 +1,8 @@
+# SPDX-FileCopyrightText: 2026 Canonique <contact@canonique.co>
+# SPDX-License-Identifier: MIT
+
+# The vendored C library: what it is, where it came from and the checksum of
+# the release archive. tools/vendor-libfyaml.sh reads this file.
+version = 1.0.0-rc2
+url = https://github.com/pantoniou/libfyaml/releases/download/v1.0.0-rc2/libfyaml-1.0.0-rc2.tar.gz
+sha256 = 8a88775eef05eaeea865f80b4a2fd5703bfa87ae46a3cc4654fe7095c5a1f6b3

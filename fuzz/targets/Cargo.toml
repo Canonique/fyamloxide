@@ -1,0 +1,14 @@
+# SPDX-FileCopyrightText: 2026 Canonique <contact@canonique.co>
+# SPDX-License-Identifier: MIT
+
+# The bodies of the fuzz targets, shared by the three engines.
+[package]
+name = "fyamloxide-fuzz-targets"
+version = "0.0.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[dependencies]
+fyamloxide = { path = "../../crates/fyamloxide", features = ["serde"] }
+serde = { version = "1.0.200", features = ["derive"] }

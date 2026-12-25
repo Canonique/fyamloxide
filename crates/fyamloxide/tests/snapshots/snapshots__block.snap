@@ -1,0 +1,28 @@
+---
+source: crates/fyamloxide/tests/snapshots.rs
+expression: parsed().to_yaml_with(&block).unwrap()
+---
+# A service.
+name: api # its name
+defaults: &defaults
+    retries: 3
+    timeout: 1.5
+servers:
+# The first.
+-   <<: *defaults
+    host: a.example
+- !<tag:example.com,2000:proxy>
+    host: b.example
+    ports:
+    - 80
+    - 443
+script: |
+    set -e
+    run
+note: >-
+    folded text
+quoted: "tab\there"
+single: 'it''s'
+empty: 
+? [a, b]
+: c

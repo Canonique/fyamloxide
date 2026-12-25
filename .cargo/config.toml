@@ -1,0 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Canonique <contact@canonique.co>
+# SPDX-License-Identifier: MIT
+
+# Canonique's Cargo registry, which fyamloxide-sys and fyamloxide are published
+# to. Builds do not contact it: the two crates depend on each other by path.
+[registries.canonique]
+index = "sparse+https://rustregistry.canonique.co/index/"

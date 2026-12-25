@@ -1,0 +1,66 @@
+error[E0277]: `NonNull<fyamloxide_sys::bindings::fy_parser>` cannot be sent between threads safely
+  --> tests/ui/stream_is_not_send.rs:10:21
+   |
+10 |         scope.spawn(move || stream.next().is_some());
+   |               ----- -------^^^^^^^^^^^^^^^^^^^^^^^^
+   |               |     |
+   |               |     `NonNull<fyamloxide_sys::bindings::fy_parser>` cannot be sent between threads safely
+   |               |     within this `{closure@$DIR/tests/ui/stream_is_not_send.rs:10:21: 10:28}`
+   |               required by a bound introduced by this call
+   |
+   = help: within `{closure@$DIR/tests/ui/stream_is_not_send.rs:10:21: 10:28}`, the trait `Send` is not implemented for `NonNull<fyamloxide_sys::bindings::fy_parser>`
+note: required because it appears within the type `fyamloxide::parse::Parser<'_>`
+  --> src/parse.rs
+   |
+   | pub(crate) struct Parser<'a> {
+   |                   ^^^^^^
+note: required because it appears within the type `Option<fyamloxide::parse::Parser<'_>>`
+  --> $RUST/core/src/option.rs
+note: required because it appears within the type `Documents<'_>`
+  --> src/document.rs
+   |
+   | pub struct Documents<'a> {
+   |            ^^^^^^^^^
+note: required because `stream` is used within this closure
+  --> tests/ui/stream_is_not_send.rs:10:29
+   |
+10 |         scope.spawn(move || stream.next().is_some());
+   |                             ^^^^^^
+note: required by a bound in `Scope::<'scope, 'env>::spawn`
+  --> $RUST/std/src/thread/scoped.rs
+
+error[E0277]: `NonNull<fyamloxide_sys::bindings::fy_diag>` cannot be sent between threads safely
+  --> tests/ui/stream_is_not_send.rs:10:21
+   |
+10 |         scope.spawn(move || stream.next().is_some());
+   |               ----- -------^^^^^^^^^^^^^^^^^^^^^^^^
+   |               |     |
+   |               |     `NonNull<fyamloxide_sys::bindings::fy_diag>` cannot be sent between threads safely
+   |               |     within this `{closure@$DIR/tests/ui/stream_is_not_send.rs:10:21: 10:28}`
+   |               required by a bound introduced by this call
+   |
+   = help: within `{closure@$DIR/tests/ui/stream_is_not_send.rs:10:21: 10:28}`, the trait `Send` is not implemented for `NonNull<fyamloxide_sys::bindings::fy_diag>`
+note: required because it appears within the type `fyamloxide::ffi::Diag`
+  --> src/ffi.rs
+   |
+   | pub(crate) struct Diag(NonNull<sys::fy_diag>);
+   |                   ^^^^
+note: required because it appears within the type `fyamloxide::parse::Parser<'_>`
+  --> src/parse.rs
+   |
+   | pub(crate) struct Parser<'a> {
+   |                   ^^^^^^
+note: required because it appears within the type `Option<fyamloxide::parse::Parser<'_>>`
+  --> $RUST/core/src/option.rs
+note: required because it appears within the type `Documents<'_>`
+  --> src/document.rs
+   |
+   | pub struct Documents<'a> {
+   |            ^^^^^^^^^
+note: required because `stream` is used within this closure
+  --> tests/ui/stream_is_not_send.rs:10:29
+   |
+10 |         scope.spawn(move || stream.next().is_some());
+   |                             ^^^^^^
+note: required by a bound in `Scope::<'scope, 'env>::spawn`
+  --> $RUST/std/src/thread/scoped.rs

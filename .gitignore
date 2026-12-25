@@ -1,0 +1,19 @@
+# SPDX-FileCopyrightText: 2026 Canonique <contact@canonique.co>
+# SPDX-License-Identifier: MIT
+
+/target/
+/fuzz/target/
+/fuzz/afl/target/
+/fuzz/honggfuzz/target/
+/fuzz/honggfuzz/hfuzz_target/
+/fuzz/honggfuzz/hfuzz_workspace/
+/fuzz/artifacts/
+/fuzz/coverage/
+/fuzz/out/
+/tools/bindgen/target/
+/mutants.out*/
+*.profraw
+lcov.info
+# Snapshots that were not reviewed yet.
+*.snap.new
+*.pending-snap

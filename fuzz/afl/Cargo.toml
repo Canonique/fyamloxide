@@ -1,0 +1,16 @@
+# SPDX-FileCopyrightText: 2026 Canonique <contact@canonique.co>
+# SPDX-License-Identifier: MIT
+
+# The AFL++ mains of the targets.
+[package]
+name = "fyamloxide-fuzz-afl"
+version = "0.0.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[dependencies]
+afl = "0.19"
+fyamloxide-fuzz-targets = { path = "../targets" }
+
+[workspace]

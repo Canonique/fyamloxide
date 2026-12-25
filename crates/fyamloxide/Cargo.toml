@@ -1,0 +1,52 @@
+# SPDX-FileCopyrightText: 2026 Progmasoft <support@progmasoft.com>
+# SPDX-FileCopyrightText: 2026 Canonique <contact@canonique.co>
+# SPDX-License-Identifier: MIT
+
+[package]
+name = "fyamloxide"
+description = "A YAML library over libfyaml: documents with positions and comments, emitting, serde and limits"
+version = "0.1.0"
+readme = "../../README.md"
+keywords = ["yaml", "libfyaml", "parser", "emitter", "serde"]
+categories = ["encoding", "parser-implementations", "config"]
+include = [
+    "/Cargo.toml",
+    "/LICENSE.txt",
+    "/PATENTS.md",
+    "/LICENSES/*.txt",
+    "/src/**",
+    "/examples/**",
+]
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[features]
+default = []
+# `Deserialize` and `Serialize` through serde.
+serde = ["dep:serde"]
+
+[dependencies]
+fyamloxide-sys.workspace = true
+serde = { version = "1.0.200", optional = true }
+
+[lints]
+workspace = true
+
+[package.metadata.docs.rs]
+all-features = true
+
+[dev-dependencies]
+criterion = { version = "0.8", default-features = false, features = ["cargo_bench_support"] }
+saphyr = { version = "0.4", default-features = false }
+insta = "1.40"
+proptest = { version = "1.5", default-features = false, features = ["std", "bit-set"] }
+serde = { version = "1.0.200", features = ["derive"] }
+serde_json = "1.0"
+trybuild = "1.0"
+
+[[bench]]
+name = "yaml"
+harness = false

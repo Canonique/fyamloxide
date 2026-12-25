@@ -1,0 +1,41 @@
+---
+source: crates/fyamloxide/tests/snapshots.rs
+expression: out
+---
+mapping Block @4:1-23:4 top="A service."
+  "name" @4:1-4:5
+    "api" @4:7-4:10 right="its name"
+  "defaults" @5:1-5:9
+    mapping Block @6:3-7:15 &defaults
+      "retries" @6:3-6:10
+        "3" @6:12-6:13
+      "timeout" @7:3-7:10
+        "1.5" @7:12-7:15
+  "servers" @8:1-8:8
+    sequence Block @10:3-12:49
+      mapping Block @10:5-11:20 top="The first."
+        "<<" @10:5-10:7
+          *defaults Any @10:9-10:18
+        "host" @11:5-11:9
+          "a.example" @11:11-11:20
+      mapping Flow @12:14-12:49 <tag:example.com,2000:proxy>
+        "host" @12:15-12:19
+          "b.example" @12:21-12:30
+        "ports" @12:32-12:37
+          sequence Flow @12:39-12:48
+            "80" @12:40-12:42
+            "443" @12:44-12:47
+  "script" @13:1-13:7
+    "set -e\nrun\n" Literal @13:9-16:1
+  "note" @16:1-16:5
+    "folded text" Folded @16:7-19:1
+  "quoted" @19:1-19:7
+    "tab\there" DoubleQuoted @19:9-19:20
+  "single" @20:1-20:7
+    "it's" SingleQuoted @20:9-20:16
+  "empty" @21:1-21:6
+    "" @21:6-21:6
+  sequence Flow @22:3-22:9
+    "a" @22:4-22:5
+    "b" @22:7-22:8
+    "c" @23:3-23:4

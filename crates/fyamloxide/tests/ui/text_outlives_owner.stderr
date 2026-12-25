@@ -1,0 +1,11 @@
+error[E0597]: `node` does not live long enough
+  --> tests/ui/text_outlives_owner.rs:9:9
+   |
+ 7 |     let text = {
+   |         ---- borrow later stored here
+ 8 |         let node = Node::string("x");
+   |             ---- binding `node` declared here
+ 9 |         node.text().unwrap()
+   |         ^^^^ borrowed value does not live long enough
+10 |     };
+   |     - `node` dropped here while still borrowed

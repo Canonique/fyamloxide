@@ -1,0 +1,45 @@
+# SPDX-FileCopyrightText: 2026 Canonique <contact@canonique.co>
+# SPDX-License-Identifier: MIT
+
+# cargo-deny: what the dependencies may be.
+[graph]
+all-features = true
+
+[advisories]
+version = 2
+yanked = "deny"
+
+[licenses]
+version = 2
+# The development dependencies too.
+include-dev = true
+# The permissive licenses of the dependencies, and MIT, the project's own.
+allow = [
+    "MIT",
+    "Apache-2.0",
+    "BSD-2-Clause", # xxHash, in fyamloxide-sys
+    "BSD-3-Clause", # getopt_port, in fyamloxide-sys
+    "Unicode-3.0",
+    "Zlib", # foldhash, through saphyr in the benchmarks
+]
+
+[bans]
+multiple-versions = "deny"
+multiple-versions-include-dev = true
+# Two versions that different development dependencies ask for.
+skip = [
+    { crate = "getrandom@0.3", reason = "proptest" },
+    { crate = "r-efi@5", reason = "getrandom 0.3" },
+    { crate = "syn@2", reason = "thiserror, through saphyr and trybuild" },
+    { crate = "windows-link@0.101", reason = "windows-sys 0.101" },
+    { crate = "windows-sys@0.101", reason = "tempfile and insta" },
+]
+wildcards = "deny"
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = [
+    "https://github.com/rust-lang/crates.io-index",
+    "sparse+https://rustregistry.canonique.co/index/",
+]
