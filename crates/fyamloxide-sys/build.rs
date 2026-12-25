@@ -47,10 +47,16 @@ fn main() {
         println!("cargo:rustc-link-lib=dylib=m");
     }
 
-    cc::Build::new()
+    let mut layout = cc::Build::new();
+    layout
         .file("src/layout.c")
         .file("src/layout_all.c")
         .include("libfyaml/include")
-        .warnings(false)
-        .compile("fyamloxide_layout");
+        .warnings(false);
+    // libfyaml's headers use C11 atomics, which MSVC has only with these: its
+    // own project sets the same.
+    if std::env::var("CARGO_CFG_TARGET_ENV").is_ok_and(|env| env == "msvc") {
+        layout.flag("/std:c17").flag("/experimental:c11atomics");
+    }
+    layout.compile("fyamloxide_layout");
 }

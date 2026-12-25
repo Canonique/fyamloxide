@@ -52,7 +52,11 @@ fn written_null(node: &mut Node) {
         let empty = node.text() == Some("");
         let anchor = node.anchor().map(str::to_owned);
         let tag = node.tag().map(str::to_owned);
-        if empty && tag.as_deref().is_some_and(|tag| tag != "tag:yaml.org,2002:null") {
+        if empty
+            && tag
+                .as_deref()
+                .is_some_and(|tag| tag != "tag:yaml.org,2002:null")
+        {
             *node = Node::scalar("");
             node.set_style(Style::DoubleQuoted);
         } else if node.is_null() {

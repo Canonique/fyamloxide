@@ -150,7 +150,12 @@ fn add_aliases(
             return;
         }
     }
-    // An anchor names its node only once the node is complete.
+    let name = node.anchor().map(str::to_owned);
+    if let Some(name) = &name {
+        // Inside the node its name stands for the node itself, no longer for an
+        // earlier one, and an alias there would make the node contain itself.
+        seen.retain(|known| known != name);
+    }
     if let Some(items) = node.as_sequence_mut() {
         items
             .iter_mut()
@@ -161,7 +166,6 @@ fn add_aliases(
             add_aliases(value, seen, picks);
         }
     }
-    let name = node.anchor().map(str::to_owned);
     if let Some(name) = name {
         // An inner anchor of the same name is redefined by this one.
         seen.retain(|known| *known != name);
