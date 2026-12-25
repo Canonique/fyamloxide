@@ -41,6 +41,20 @@ fn main() -> fyamloxide::Result<()> {
 }
 ```
 
+## Using it
+
+The crates are in Canonique's registry, which `.cargo/config.toml` names:
+
+```toml
+[registries.canonique]
+index = "sparse+https://rustregistry.canonique.co/index/"
+```
+
+```toml
+[dependencies]
+fyamloxide = { version = "0.1", registry = "canonique" }
+```
+
 ## What it does
 
 - One document (`Document::parse`) or a stream of them (`parse_all`, and `ParseOptions::documents` one at a time).
@@ -105,8 +119,6 @@ The minimum supported Rust version is 1.85 (`rust-version`), which a CI job buil
 
 Tested on Linux x86-64 (glibc). The CI workflows also cover Linux arm64, Windows (MSVC) and, in nightly and manual
 runs, macOS. Linux with musl and FreeBSD are not covered.
-
-The crates are published to the registry of Canonique, `rustregistry.canonique.co`.
 
 ## Compared with
 
