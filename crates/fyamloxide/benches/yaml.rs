@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: MIT
 
 //! Reading and writing small, large and deeply nested documents,
-//! through nodes beside `saphyr` and,
-//! with the `serde` feature, through serde.
+//! through nodes beside `saphyr` and `noyalib` and, with the `serde` feature,
+//! through serde beside `noyalib`.
 
 use std::fmt::Write as _;
 use std::hint::black_box;
@@ -52,6 +52,17 @@ fn bench(criterion: &mut Criterion) {
                 out
             });
         });
+        group.bench_function("parse to nodes, noyalib", |b| {
+            b.iter(|| noyalib::from_str::<noyalib::Value>(black_box(&text)).unwrap());
+        });
+        // Its values have no comments and positions; its syntax tree does.
+        group.bench_function("parse to syntax tree, noyalib", |b| {
+            b.iter(|| noyalib::cst::parse_document(black_box(&text)).unwrap());
+        });
+        let nodes: noyalib::Value = noyalib::from_str(&text).unwrap();
+        group.bench_function("write nodes, noyalib", |b| {
+            b.iter(|| noyalib::to_string(black_box(&nodes)).unwrap());
+        });
         #[cfg(feature = "serde")]
         {
             group.bench_function("serde to values", |b| {
@@ -60,6 +71,12 @@ fn bench(criterion: &mut Criterion) {
             let value: serde_json::Value = fyamloxide::from_str(&text).unwrap();
             group.bench_function("serde from values", |b| {
                 b.iter(|| fyamloxide::to_string(black_box(&value)).unwrap());
+            });
+            group.bench_function("serde to values, noyalib", |b| {
+                b.iter(|| noyalib::from_str::<serde_json::Value>(black_box(&text)).unwrap());
+            });
+            group.bench_function("serde from values, noyalib", |b| {
+                b.iter(|| noyalib::to_string(black_box(&value)).unwrap());
             });
         }
         group.finish();
