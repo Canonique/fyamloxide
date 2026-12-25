@@ -168,12 +168,7 @@ impl<'a> Parser<'a> {
                 return at;
             };
             // Tokens come in their order, so the text is counted through once.
-            let from = counted.get();
-            let from = if from.offset <= at.offset {
-                from
-            } else {
-                Position::START
-            };
+            let from = counted.get().or_start(at.offset);
             from.forward(self.input.as_bytes(), at.offset)
         } else {
             // Each collection that is open at the end of the input ends there, so
