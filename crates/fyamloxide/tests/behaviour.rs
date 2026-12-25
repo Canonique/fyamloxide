@@ -8,8 +8,8 @@
 use std::fs;
 
 use fyamloxide::{
-    CollectionStyle, Content, Document, EmitOptions, ErrorKind, Limits, Node, ParseOptions, Scalar,
-    Schema, Style, parse_all, to_yaml_all,
+    CollectionStyle, Content, Document, EmitOptions, ErrorKind, Limits, Node, ParseOptions,
+    Position, Scalar, Schema, Style, parse_all, to_yaml_all,
 };
 
 fn kind_of(input: &str) -> ErrorKind {
@@ -286,6 +286,37 @@ fn refuses_to_write_what_it_could_not_read() {
     let mut node = Node::null();
     node.comments_mut().right = Some("\u{0}".into());
     assert!(emit(node).message().contains("control"));
+}
+
+/// libfyaml counts these characters as line breaks in YAML 1.1, and only in some
+/// places; the positions count them as characters everywhere.
+#[test]
+fn counts_lines_alike_in_every_version_of_yaml() {
+    let place = |at: Position| (at.line, at.column, at.offset);
+    for c in ['\u{85}', '\u{2028}', '\u{2029}'] {
+        for head in ["%YAML 1.1\n---\n", "---\n"] {
+            let text = format!("{head}a: \"x{c} y\"\nb: \"{c} \"\nc: [d, e]\n");
+            let document = Document::parse(&text).unwrap();
+            let first = head.matches('\n').count() + 1;
+            for (row, key) in ["a", "b", "c"].into_iter().enumerate() {
+                let node = document.root().get(key).unwrap();
+                let span = node.span().unwrap();
+                let line = text.lines().nth(first - 1 + row).unwrap();
+                let start: usize = text
+                    .split_inclusive('\n')
+                    .take(first - 1 + row)
+                    .map(str::len)
+                    .sum();
+                assert_eq!(place(span.start), (first + row, 4, start + 3), "{text:?}");
+                let end = (first + row, line.chars().count() + 1, start + line.len());
+                assert_eq!(place(span.end), end, "{text:?}");
+            }
+        }
+    }
+    // Found by a property: the end was before the start.
+    let document = Document::parse("%YAML 1.1\n--- \u{85}a").unwrap();
+    let span = document.root().span().unwrap();
+    assert!(span.start <= span.end, "{span:?}");
 }
 
 #[test]

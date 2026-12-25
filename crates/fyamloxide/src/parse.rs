@@ -7,7 +7,7 @@
 //! Only the event parser is used, which keeps its own stack instead of
 //! recursing, so the depth limit is checked before anything gets deep.
 
-use std::cell::OnceCell;
+use std::cell::{Cell, OnceCell};
 use std::marker::PhantomData;
 use std::ptr::{self, NonNull};
 use std::sync::Arc;
@@ -36,6 +36,10 @@ pub(crate) struct Parser<'a> {
     input: &'a str,
     /// The position after the last byte of the input, found when first needed.
     end: OnceCell<Position>,
+    /// Where the last token started, when the positions of libfyaml cannot be
+    /// used: it takes U+0085, U+2028 and U+2029 for line breaks in documents of
+    /// YAML 1.1, and not in every place.
+    counted: Option<Cell<Position>>,
     comments: bool,
     name: Option<Arc<str>>,
     text: PhantomData<&'a str>,
@@ -99,6 +103,8 @@ impl<'a> Parser<'a> {
             diag,
             input,
             end: OnceCell::new(),
+            counted: (!input.is_ascii() && input.contains(['\u{85}', '\u{2028}', '\u{2029}']))
+                .then(|| Cell::new(Position::START)),
             comments: options.comments,
             name: options.name.clone(),
             text: PhantomData,
@@ -154,10 +160,16 @@ impl<'a> Parser<'a> {
         Error::new(ErrorKind::Syntax, error.message.clone(), at).in_file(self.name.as_ref())
     }
 
-    /// libfyaml can put the end of a text on a line after it.
+    /// The position as this crate counts lines. libfyaml can also put the end of
+    /// a text on a line after it.
     fn within(&self, at: Position) -> Position {
         if at.offset < self.input.len() {
-            at
+            let Some(counted) = &self.counted else {
+                return at;
+            };
+            // Tokens come in their order, so the text is counted through once.
+            let from = counted.get().or_start(at.offset);
+            from.forward(self.input.as_bytes(), at.offset)
         } else {
             // Each collection that is open at the end of the input ends there, so
             // the input is not counted through again for each.
@@ -181,9 +193,15 @@ impl<'a> Parser<'a> {
             )
         };
         // SAFETY: as above; the token is null or alive.
-        let span = unsafe { span_of(token) }.map(|span| Span {
-            start: self.within(span.start),
-            end: self.within(span.end),
+        let span = unsafe { span_of(token) }.map(|span| {
+            let start = self.within(span.start);
+            if let Some(counted) = &self.counted {
+                counted.set(start);
+            }
+            Span {
+                start,
+                end: self.within(span.end),
+            }
         });
         let at = span.map(|span| span.start);
         let collection_style = || {

@@ -19,18 +19,44 @@ pub struct Position {
 }
 
 impl Position {
+    /// The start of a text.
+    pub(crate) const START: Position = Position {
+        line: 1,
+        column: 1,
+        offset: 0,
+    };
+
     /// The position of the byte at `offset` of `text`. A line ends with `\n`,
-    /// `\r\n` or `\r`, as libfyaml counts them.
+    /// `\r\n` or `\r`, as libfyaml counts them in YAML 1.2.
     pub(crate) fn of_offset(text: &[u8], offset: usize) -> Position {
+        Position::START.forward(text, offset)
+    }
+
+    /// Where to count from for `offset`: this position, or the start of the text
+    /// when this one is after it.
+    pub(crate) fn or_start(self, offset: usize) -> Position {
+        if self.offset <= offset {
+            self
+        } else {
+            Position::START
+        }
+    }
+
+    /// The position of the byte at `offset` of `text`, counted from this one,
+    /// which is not after it.
+    pub(crate) fn forward(self, text: &[u8], offset: usize) -> Position {
         let offset = offset.min(text.len());
-        let mut line = 1;
-        let mut start = 0;
-        for index in 0..offset {
+        let mut line = self.line;
+        let mut column = self.column;
+        let from = self.offset.min(offset);
+        let mut start = from;
+        for index in from..offset {
             // Of `\r\n` the `\n` is the end.
             let ends = text[index] == b'\n'
                 || (text[index] == b'\r' && text.get(index + 1) != Some(&b'\n'));
             if ends {
                 line += 1;
+                column = 1;
                 start = index + 1;
             }
         }
@@ -39,10 +65,10 @@ impl Position {
         if start == 0 {
             written = written.strip_prefix(b"\xEF\xBB\xBF").unwrap_or(written);
         }
-        let column = written.iter().filter(|&&byte| byte & 0xC0 != 0x80).count();
+        column += written.iter().filter(|&&byte| byte & 0xC0 != 0x80).count();
         Position {
             line,
-            column: column + 1,
+            column,
             offset,
         }
     }
@@ -246,6 +272,22 @@ mod tests {
         assert_eq!(Position::of_line_column("a\rb\n\nc", 3, 1).offset, 4);
         assert_eq!(Position::of_line_column("a\n\nb", 3, 1).offset, 3);
         assert_eq!(Position::of_line_column("a\r\n\r\nb", 3, 1).offset, 5);
+    }
+
+    #[test]
+    fn counts_on_from_an_earlier_position() {
+        let text = "\u{feff}ab\r\ncd\ref\nc\rx".as_bytes();
+        for from in [0, 3, 4, 7, 8, 12, text.len()] {
+            let from = Position::of_offset(text, from);
+            for offset in from.offset..=text.len() {
+                let counted = from.forward(text, offset);
+                assert_eq!(counted, Position::of_offset(text, offset));
+            }
+            // The whole text is not counted again when it need not be.
+            assert_eq!(from.or_start(from.offset), from);
+            assert_eq!(from.or_start(from.offset + 1), from);
+        }
+        assert_eq!(Position::of_offset(text, 8).or_start(7), Position::START);
     }
 
     #[test]
