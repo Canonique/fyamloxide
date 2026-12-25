@@ -140,7 +140,16 @@ run_target() {
     "$root"/target/*) ;;
     "$root"/*) fail "the state directory must not be in the source" ;;
     esac
-    build_target "$engine" "$target"
+    # A build that fails is no finding, so its status must not be 1.
+    local built=0
+    set +e
+    (
+        set -e
+        build_target "$engine" "$target"
+    )
+    built=$?
+    set -e
+    ((built == 0)) || fail "cannot build $target for $engine"
     local program
     program=$(binary "$engine" "$target")
     [[ -x $program ]] || fail "no program at $program"
