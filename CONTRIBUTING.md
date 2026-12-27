@@ -112,3 +112,8 @@ CI checks that the committed bindings are current with `-- --check`.
 
 Comments and documentation are in plain, precise English (en-US). Every `unsafe` block has a `// SAFETY:` comment that
 says why it holds.
+
+## License
+
+By contributing, you confirm that you have the right to submit your contribution, and you agree that it is licensed under
+the repository's license, [MIT](LICENSE.txt).
